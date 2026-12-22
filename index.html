@@ -282,6 +282,12 @@ pages.novel=async id=>{const n=demo.find(x=>x.id===id);if(!n){app.innerHTML='<p>
  const c=of(id),go=(x,t)=>x?'<a href="#/read/'+x.id+'"><button class="pri">'+t+'</button></a>':'';
  app.innerHTML='<div style="max-width:200px;margin:auto">'+(n.img?'<img src="'+n.img+'" alt="" style="width:100%;border-radius:8px">':card(n))+'</div><h1>'+esc(n.title)+'</h1><p>'+esc((n.genres||[n.genre]).join('، '))+'</p>'+(n.author?'<p>★ '+n.rating+' من 5 (تقييم تجريبي)<br>الكاتب: '+n.author+' (اسم مستعار)<br>البلد: كوريا الجنوبية</p>':'')+'<h2>ملخص القصة</h2><p>'+esc(n.summary)+'</p>'+(n.author?'<p class="mut">القصة والفصول نص تجريبي أصلي، وليست العمل الأصلي صاحب الصورة.</p>':'')+'<button id="fav">أضف إلى رفّي</button><div class="bar">'+go(c[0],'أول فصل')+go(c[c.length-1],'آخر فصل')+'</div><h2>الفصول ('+c.length+')</h2>'+(c.map(link).join('')||'<p>لا فصول بعد.</p>');
  $('#fav').onclick=()=>{const f=load('taj_fav',[]);if(f.indexOf(id)<0)f.push(id);save('taj_fav',f);alert('أُضيفت إلى رفّك')}};
+pages.library=async()=>{
+ app.innerHTML='<h1>المكتبة</h1><input id="s" placeholder="ابحث باسم الرواية"><div class="bar"><select id="so"><option value="d">الأكثر فصولًا</option><option value="a">الأقل فصولًا</option></select><select id="st"><option value="">كل الحالات</option><option>مستمرة</option><option>مكتملة</option><option>متوقفة</option></select></div><details><summary>التصنيفات (اختر أكثر من واحد)</summary><div id="gs">'+GENRES.map(g=>'<label class="chip"><input type="checkbox" value="'+g+'"> '+g+'</label>').join('')+'</div></details><div id="r"></div>';
+ const run=()=>{const gs=[...document.querySelectorAll('#gs input:checked')].map(x=>x.value),dir=$('#so').value==='a'?1:-1;
+  const l=demo.filter(n=>n.title.includes($('#s').value)&&(!$('#st').value||n.status===$('#st').value)&&gs.every(g=>(n.genres||[n.genre]).includes(g))).sort((x,y)=>dir*(of(x.id).length-of(y.id).length));
+  $('#r').innerHTML=grid(l)};
+ ['#s','#so','#st','#gs'].forEach(k=>{$(k).oninput=run;$(k).onchange=run});run()};
 pages.shelf=async()=>{const f=load('taj_fav',[]);app.innerHTML='<h1>رفّي</h1>'+grid(demo.filter(n=>f.indexOf(n.id)>=0))};
 pages.read=async id=>{const c=chapters.find(x=>x.id===id);if(!c){app.innerHTML='<p>الفصل غير موجود.</p>';return}
  const all=of(c.novel_id),i=all.indexOf(c),p=Object.assign({size:19,lh:20,op:100},load('reading',{}));
@@ -310,5 +316,14 @@ addEventListener("hashchange", mark); mark();
 const set=t=>{r.setAttribute('data-theme',t);b.textContent=t==='light'?'🌙 غامق':'☀️ فاتح'};
 let t='dark';try{t=localStorage.getItem('theme')||t}catch(e){}set(t);
 b.onclick=()=>{t=t==='light'?'dark':'light';set(t);try{localStorage.setItem('theme',t)}catch(e){}}})();</script>
+<style>#menu{font-size:24px;padding:0 12px}
+nav{position:fixed;top:0;bottom:0;right:0;width:50%;min-width:220px;margin:0!important;padding:16px 10px;flex-direction:column;background:var(--card);border-left:2px solid var(--acc);z-index:20;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:.25s}
+nav.open{transform:none;visibility:visible}nav a{flex:none;margin:0 0 8px}nav #theme{margin-top:8px}
+.chip{display:inline-block!important;margin:4px;padding:2px 8px;border:1px solid var(--line);border-radius:6px}.chip input{width:auto}</style>
+<script>(function(){const n=document.querySelector('nav'),h=document.querySelector('header'),b=document.createElement('button');
+b.id='menu';b.type='button';b.textContent='☰';b.setAttribute('aria-label','القائمة');h.insertBefore(b,h.firstChild);
+n.appendChild(document.getElementById('theme'));
+b.onclick=e=>{e.stopPropagation();n.classList.toggle('open')};
+document.addEventListener('click',e=>{if(!n.contains(e.target)||e.target.closest('a'))n.classList.remove('open')})})();</script>
 </body>
 </html>
